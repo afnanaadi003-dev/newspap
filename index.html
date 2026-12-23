@@ -1,0 +1,1600 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEWSPAP — Live World News & Uncut Broadcasts</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Bebas Neue for the bold Netflix-style logo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            netflix: {
+              bg: '#141414',
+              surface: '#181818',
+              card: '#222222',
+              red: '#E50914',
+              redHover: '#F40612',
+              muted: '#B3B3B3'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            logo: ['Bebas Neue', 'Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base Reset & Scrollbar Styling */
+    html, body {
+      background-color: #141414;
+      color: #ffffff;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    /* Hide scrollbar for Netflix-style carousels while keeping scrollability */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Subtle custom scrollbar for vertical page & modals */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #141414;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #333;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #555;
+    }
+
+    /* Hero vignette overlays */
+    .hero-gradient-bottom {
+      background: linear-gradient(to top, #141414 0%, rgba(20, 20, 20, 0.72) 30%, rgba(20, 20, 20, 0.15) 70%, rgba(20, 20, 20, 0.55) 100%);
+    }
+    .hero-gradient-left {
+      background: linear-gradient(to right, rgba(20, 20, 20, 0.94) 0%, rgba(20, 20, 20, 0.65) 40%, transparent 78%);
+    }
+
+    /* Pulsing LIVE badge */
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.92); }
+    }
+    .live-dot {
+      animation: livePulse 1.4s ease-in-out infinite;
+    }
+
+    /* Breaking News Ticker Animation */
+    @keyframes tickerScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: tickerScroll 36s linear infinite;
+    }
+    .ticker-track:hover {
+      animation-play-state: paused;
+    }
+
+    /* Card hover zoom & elevation */
+    .news-card {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+    }
+    .news-card:hover {
+      transform: scale(1.06) translateY(-4px);
+      z-index: 20;
+      box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.14);
+    }
+
+    /* Range input styling for player seek & volume */
+    input[type="range"].player-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"].player-slider::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.28);
+    }
+    input[type="range"].player-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -5px;
+      background-color: #E50914;
+      height: 15px;
+      width: 15px;
+      border-radius: 9999px;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].player-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    /* Glassmorphism modal backdrop */
+    .glass-panel {
+      background: rgba(24, 24, 24, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Navbar scroll transition */
+    #navbar {
+      transition: background-color 0.3s ease, backdrop-filter 0.3s ease, box-shadow 0.3s ease;
+    }
+    #navbar.scrolled {
+      background-color: rgba(14, 14, 14, 0.95);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
+    }
+  </style>
+</head>
+<body class="bg-netflix-bg text-white antialiased selection:bg-netflix-red selection:text-white">
+
+  <!-- ==================== FIXED TOP NAVIGATION BAR ==================== -->
+  <header id="navbar" class="fixed top-0 left-0 right-0 z-50 bg-gradient-to-b from-black/90 via-black/50 to-transparent px-4 sm:px-8 lg:px-12 py-3.5">
+    <div class="flex items-center justify-between gap-4 max-w-[1920px] mx-auto">
+      <!-- Left: Logo + Nav Links -->
+      <div class="flex items-center gap-6 lg:gap-10">
+        <a href="#home" onclick="filterByNav('all', event)" class="flex items-center gap-2 group shrink-0">
+          <span class="font-logo text-3xl sm:text-4xl tracking-wider text-netflix-red leading-none drop-shadow-[0_2px_10px_rgba(229,9,20,0.45)] group-hover:scale-105 transition-transform">
+            NEWSPAP
+          </span>
+          <span class="hidden sm:inline-block w-2 h-2 rounded-full bg-netflix-red live-dot mb-1"></span>
+        </a>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center gap-5 lg:gap-7 text-sm font-medium text-neutral-300" id="desktopNav">
+          <button data-nav="all" class="nav-link text-white font-semibold hover:text-white transition">Home</button>
+          <button data-nav="live" class="nav-link hover:text-white transition flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-netflix-red live-dot"></span>Live Channels
+          </button>
+          <button data-nav="world" class="nav-link hover:text-white transition">World News</button>
+          <button data-nav="docs" class="nav-link hover:text-white transition">Investigations</button>
+          <button data-nav="markets" class="nav-link hover:text-white transition">Tech & Markets</button>
+          <button data-nav="mylist" class="nav-link hover:text-white transition">
+            My List <span id="myListCountBadge" class="ml-1 hidden bg-netflix-red text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Right: Search, Upload Button, Mobile Menu -->
+      <div class="flex items-center gap-2.5 sm:gap-4">
+        <!-- Expandable Live Search -->
+        <div class="relative flex items-center">
+          <div id="searchContainer" class="flex items-center overflow-hidden rounded-full bg-black/60 border border-white/15 focus-within:border-white/50 transition-all duration-300 w-9 sm:w-56 md:w-64">
+            <button id="searchToggleBtn" type="button" aria-label="Search news" class="w-9 h-9 flex items-center justify-center text-neutral-200 hover:text-white shrink-0">
+              <i class="fa-solid fa-magnifying-glass text-sm"></i>
+            </button>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Search news, channels..."
+              class="w-full bg-transparent text-sm text-white placeholder-neutral-400 pr-3 py-1.5 focus:outline-none"
+            />
+            <button id="clearSearchBtn" type="button" class="hidden pr-3 text-neutral-400 hover:text-white text-xs">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Channel Upload Button -->
+        <button
+          id="openUploadBtn"
+          type="button"
+          class="flex items-center gap-2 bg-netflix-red hover:bg-netflix-redHover active:scale-95 text-white text-xs sm:text-sm font-semibold px-3.5 sm:px-4 py-2 rounded-lg shadow-[0_4px_16px_rgba(229,9,20,0.4)] transition shrink-0"
+        >
+          <i class="fa-solid fa-plus text-xs"></i>
+          <span class="hidden sm:inline">Upload News</span>
+          <span class="sm:hidden">Upload</span>
+        </button>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobileMenuBtn" type="button" aria-label="Open menu" class="md:hidden w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Navigation -->
+    <div id="mobileNav" class="hidden md:hidden mt-3 pt-3 pb-2 border-t border-white/10 flex flex-wrap gap-2">
+      <button data-nav="all" class="mobile-nav-link px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-black">Home</button>
+      <button data-nav="live" class="mobile-nav-link px-3 py-1.5 rounded-full text-xs font-medium bg-white/10 text-neutral-200">Live Channels</button>
+      <button data-nav="world" class="mobile-nav-link px-3 py-1.5 rounded-full text-xs font-medium bg-white/10 text-neutral-200">World News</button>
+      <button data-nav="docs" class="mobile-nav-link px-3 py-1.5 rounded-full text-xs font-medium bg-white/10 text-neutral-200">Investigations</button>
+      <button data-nav="markets" class="mobile-nav-link px-3 py-1.5 rounded-full text-xs font-medium bg-white/10 text-neutral-200">Tech & Markets</button>
+      <button data-nav="mylist" class="mobile-nav-link px-3 py-1.5 rounded-full text-xs font-medium bg-white/10 text-neutral-200">My List</button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main id="home" class="min-h-screen pb-20">
+
+    <!-- 1. HERO BILLBOARD BANNER -->
+    <section id="heroSection" class="relative w-full h-[82vh] min-h-[540px] max-h-[820px] flex items-end overflow-hidden bg-black">
+      <!-- Dynamic animated broadcast background artwork -->
+      <div class="absolute inset-0 bg-gradient-to-br from-[#1f0a0c] via-[#121726] to-[#0a0a0a]"></div>
+      <div class="absolute inset-0 opacity-35" style="background-image: radial-gradient(circle at 72% 38%, rgba(229,9,20,0.45) 0%, transparent 48%), radial-gradient(circle at 20% 70%, rgba(30,64,175,0.4) 0%, transparent 50%);"></div>
+      <!-- Subtle world grid SVG background -->
+      <svg class="absolute inset-0 w-full h-full opacity-[0.12] pointer-events-none" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+            <path d="M 48 0 L 0 0 0 48" fill="none" stroke="white" stroke-width="0.6"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#grid)" />
+        <circle cx="1020" cy="340" r="190" fill="none" stroke="#E50914" stroke-width="1.5" stroke-dasharray="6 6" />
+        <circle cx="1020" cy="340" r="130" fill="none" stroke="white" stroke-width="0.8" opacity="0.6" />
+        <circle cx="1020" cy="340" r="70" fill="none" stroke="#E50914" stroke-width="1.2" opacity="0.8" />
+        <line x1="830" y1="340" x2="1210" y2="340" stroke="white" stroke-width="0.5" opacity="0.5"/>
+        <line x1="1020" y1="150" x2="1020" y2="530" stroke="white" stroke-width="0.5" opacity="0.5"/>
+      </svg>
+
+      <!-- Gradient Overlays for readability -->
+      <div class="absolute inset-0 hero-gradient-left"></div>
+      <div class="absolute inset-0 hero-gradient-bottom"></div>
+
+      <!-- Hero Content -->
+      <div class="relative z-10 w-full max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-12 pb-16 sm:pb-24">
+        <div class="max-w-2xl space-y-4 sm:space-y-5">
+          <!-- Badges Row -->
+          <div class="flex flex-wrap items-center gap-2.5 text-xs font-bold tracking-wider uppercase">
+            <span class="inline-flex items-center gap-1.5 bg-netflix-red text-white px-3 py-1 rounded-md shadow-lg">
+              <span class="w-2 h-2 rounded-full bg-white live-dot"></span>
+              LIVE NOW
+            </span>
+            <span class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur-md text-neutral-100 px-3 py-1 rounded-md border border-white/15">
+              <i class="fa-solid fa-infinity text-netflix-red"></i>
+              No Time Limit • Full Broadcast
+            </span>
+            <span class="text-neutral-300 font-semibold px-2 py-1">4K UHD</span>
+            <span class="text-neutral-300 font-semibold flex items-center gap-1.5">
+              <i class="fa-regular fa-eye text-netflix-red"></i> 148.2K watching
+            </span>
+          </div>
+
+          <!-- Title -->
+          <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.08] drop-shadow-lg">
+            GLOBAL SUMMIT 2026:<br />
+            <span class="text-neutral-200">Live Coverage &amp; Special Report</span>
+          </h1>
+
+          <!-- Synopsis -->
+          <p class="text-sm sm:text-base lg:text-lg text-neutral-300 leading-relaxed max-w-xl drop-shadow">
+            Uninterrupted gavel-to-gavel diplomatic briefings, economic policy accords, and real-time correspondent reports from Geneva, Tokyo, Washington, and Dhaka. Watch the full uncut stream with zero duration limits.
+          </p>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button
+              id="heroPlayBtn"
+              type="button"
+              class="inline-flex items-center gap-2.5 bg-white hover:bg-neutral-200 active:scale-95 text-black font-bold text-sm sm:text-base px-6 sm:px-8 py-3 rounded-lg shadow-xl transition"
+            >
+              <i class="fa-solid fa-play"></i>
+              Watch Live
+            </button>
+            <button
+              id="heroInfoBtn"
+              type="button"
+              class="inline-flex items-center gap-2.5 bg-neutral-600/65 hover:bg-neutral-500/75 backdrop-blur-md active:scale-95 text-white font-semibold text-sm sm:text-base px-5 sm:px-7 py-3 rounded-lg border border-white/15 transition"
+            >
+              <i class="fa-solid fa-circle-info"></i>
+              More Info
+            </button>
+            <button
+              id="heroListBtn"
+              type="button"
+              class="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-black/50 hover:bg-white/20 border border-white/25 text-white transition"
+              title="Add to My List"
+            >
+              <i class="fa-solid fa-plus text-lg"></i>
+            </button>
+          </div>
+
+          <!-- Channel attribution -->
+          <div class="flex items-center gap-2.5 pt-1 text-xs sm:text-sm text-neutral-400">
+            <span class="w-6 h-6 rounded-md bg-netflix-red/90 text-white font-extrabold flex items-center justify-center text-[10px]">GNN</span>
+            <span>Global News Network • Continuous Multi-Hour Feed</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Filter / Search Results Banner (Hidden by default) -->
+    <section id="filteredSection" class="hidden max-w-[1920px] mx-auto px-4 sm:px-8 lg:px-12 pt-24 pb-8">
+      <div class="flex items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 id="filteredTitle" class="text-2xl sm:text-3xl font-bold text-white">Search Results</h2>
+          <p id="filteredSubtitle" class="text-sm text-neutral-400 mt-1"></p>
+        </div>
+        <button id="resetFilterBtn" type="button" class="text-sm font-semibold text-netflix-red hover:text-white transition flex items-center gap-1.5">
+          <i class="fa-solid fa-arrow-left"></i> Back to Home
+        </button>
+      </div>
+      <div id="filteredGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+      <div id="emptyFilterState" class="hidden py-16 text-center">
+        <i class="fa-solid fa-satellite-dish text-5xl text-neutral-600 mb-4"></i>
+        <p class="text-lg font-semibold text-neutral-300">No broadcasts found</p>
+        <p class="text-sm text-neutral-500 mt-1">Try a different keyword or upload your own news broadcast.</p>
+      </div>
+    </section>
+
+    <!-- 2. NETFLIX-STYLE HORIZONTAL CAROUSEL ROWS -->
+    <div id="rowsContainer" class="relative z-20 -mt-10 sm:-mt-16 space-y-10 sm:space-y-12 max-w-[1920px] mx-auto">
+      <!-- Rows are dynamically rendered here by JS -->
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-white/10 bg-[#0d0d0d] py-10 px-4 sm:px-8 lg:px-12 mt-12">
+    <div class="max-w-[1920px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <span class="font-logo text-2xl tracking-wider text-netflix-red">NEWSPAP</span>
+        <span class="text-xs text-neutral-500">| Unlimited Global News &amp; Long-Form Broadcasts</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-5 text-xs text-neutral-400">
+        <span>24/7 Live Feeds</span>
+        <span>•</span>
+        <span>No Minute/Hour Cap</span>
+        <span>•</span>
+        <span>Creator Channel Uploads</span>
+        <span>•</span>
+        <span>© 2026 NEWSPAP Media</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== FULLSCREEN NETFLIX-STYLE VIDEO PLAYER MODAL ==================== -->
+  <div id="playerModal" class="hidden fixed inset-0 z-[100] bg-black/95 flex flex-col lg:flex-row overflow-hidden">
+    <!-- Left / Main Player Stage -->
+    <div class="relative flex-1 flex flex-col bg-black min-h-[55vh] lg:min-h-0">
+      <!-- Top Overlay Bar inside player -->
+      <div class="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-4 sm:px-6 py-4 bg-gradient-to-b from-black/90 via-black/45 to-transparent pointer-events-auto">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="closePlayerBtn" type="button" aria-label="Close player" class="w-10 h-10 rounded-full bg-white/15 hover:bg-netflix-red flex items-center justify-center text-white transition shrink-0">
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span id="playerLiveBadge" class="inline-flex items-center gap-1 bg-netflix-red text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-white live-dot"></span> LIVE
+              </span>
+              <span id="playerQualityBadge" class="text-[10px] font-bold border border-white/30 text-neutral-200 px-1.5 py-0.5 rounded shrink-0">4K</span>
+              <span id="playerChannelName" class="text-xs text-neutral-300 font-medium truncate">Global News Network</span>
+            </div>
+            <h2 id="playerTitle" class="text-sm sm:text-lg font-bold text-white truncate">Broadcast Title</h2>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="playerListToggleBtn" type="button" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-plus"></i> <span class="hidden sm:inline">My List</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Video Viewport (Real HTML5 <video> OR Simulated Newsroom <canvas>) -->
+      <div id="videoStage" class="relative flex-1 w-full h-full flex items-center justify-center bg-black overflow-hidden">
+        <!-- Real HTML5 video element for user uploads / direct MP4/WebM streams -->
+        <video id="html5Video" class="hidden w-full h-full object-contain" playsinline></video>
+
+        <!-- Simulated Live Newsroom Broadcast Canvas (guarantees zero broken links for demo items) -->
+        <canvas id="broadcastCanvas" class="w-full h-full block"></canvas>
+
+        <!-- Big Center Play/Pause Overlay Icon -->
+        <button id="centerPlayBtn" type="button" aria-label="Toggle playback" class="hidden absolute z-20 w-20 h-20 rounded-full bg-black/60 hover:bg-netflix-red/90 border-2 border-white/60 flex items-center justify-center text-white text-2xl transition">
+          <i class="fa-solid fa-play ml-1"></i>
+        </button>
+
+        <!-- Live Breaking News Ticker at bottom of video viewport -->
+        <div class="absolute bottom-20 left-0 right-0 z-20 bg-black/80 border-y border-netflix-red/70 flex items-center h-8 overflow-hidden pointer-events-none">
+          <div class="bg-netflix-red text-white text-[10px] sm:text-xs font-extrabold uppercase tracking-wider px-3 h-full flex items-center shrink-0 z-10">
+            BREAKING
+          </div>
+          <div class="overflow-hidden flex-1">
+            <div id="playerTickerTrack" class="ticker-track text-xs sm:text-[13px] font-medium text-neutral-100 whitespace-nowrap">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Custom Netflix-Style Controls -->
+      <div class="relative z-30 bg-gradient-to-t from-black via-black/95 to-black/70 px-4 sm:px-6 pt-3 pb-4 space-y-2.5">
+        <!-- Seek / Progress Bar -->
+        <div class="flex items-center gap-3">
+          <span id="currentTimeLabel" class="text-[11px] sm:text-xs font-mono text-neutral-300 w-16 text-right shrink-0">00:00:00</span>
+          <input id="seekSlider" type="range" min="0" max="100" value="0" step="0.1" class="player-slider flex-1" />
+          <span id="durationLabel" class="text-[11px] sm:text-xs font-mono text-neutral-300 w-16 shrink-0">LIVE</span>
+        </div>
+
+        <!-- Control Buttons Row -->
+        <div class="flex items-center justify-between gap-2">
+          <!-- Left Controls -->
+          <div class="flex items-center gap-3 sm:gap-4">
+            <button id="playPauseBtn" type="button" class="text-white hover:text-netflix-red text-lg sm:text-xl transition w-8 h-8 flex items-center justify-center" title="Play / Pause">
+              <i class="fa-solid fa-pause"></i>
+            </button>
+            <button id="rewindBtn" type="button" class="text-neutral-300 hover:text-white text-sm sm:text-base transition" title="Back 10s">
+              <i class="fa-solid fa-rotate-left"></i>
+            </button>
+            <button id="forwardBtn" type="button" class="text-neutral-300 hover:text-white text-sm sm:text-base transition" title="Forward 10s">
+              <i class="fa-solid fa-rotate-right"></i>
+            </button>
+
+            <!-- Volume -->
+            <div class="hidden sm:flex items-center gap-2">
+              <button id="muteBtn" type="button" class="text-neutral-300 hover:text-white text-base transition w-6">
+                <i class="fa-solid fa-volume-high"></i>
+              </button>
+              <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="0.8" class="player-slider w-20" />
+            </div>
+
+            <span id="noLimitTag" class="hidden md:inline-flex items-center gap-1 text-[11px] text-neutral-400 font-medium pl-2 border-l border-white/15">
+              <i class="fa-solid fa-infinity text-netflix-red"></i> No Duration Cap
+            </span>
+          </div>
+
+          <!-- Right Controls -->
+          <div class="flex items-center gap-2.5 sm:gap-4">
+            <!-- Playback Speed -->
+            <select id="speedSelect" class="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-2.5 py-1.5 rounded-md border border-white/15 focus:outline-none cursor-pointer">
+              <option value="1" class="bg-[#181818]">1x</option>
+              <option value="1.25" class="bg-[#181818]">1.25x</option>
+              <option value="1.5" class="bg-[#181818]">1.5x</option>
+              <option value="2" class="bg-[#181818]">2x</option>
+            </select>
+
+            <!-- Picture in Picture -->
+            <button id="pipBtn" type="button" class="text-neutral-300 hover:text-white text-sm sm:text-base transition" title="Picture-in-Picture">
+              <i class="fa-solid fa-up-right-and-down-left-from-center"></i>
+            </button>
+
+            <!-- Fullscreen -->
+            <button id="fullscreenBtn" type="button" class="text-neutral-300 hover:text-white text-sm sm:text-base transition" title="Fullscreen">
+              <i class="fa-solid fa-expand"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Next Up / Related Broadcasts Sidebar -->
+    <aside class="w-full lg:w-80 xl:w-96 bg-[#141414] border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col max-h-[38vh] lg:max-h-full">
+      <div class="px-4 py-3.5 border-b border-white/10 flex items-center justify-between shrink-0">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-neutral-200 flex items-center gap-2">
+          <i class="fa-solid fa-list-ul text-netflix-red"></i>
+          Next Up &amp; Live Feeds
+        </h3>
+        <span id="playerViewersBadge" class="text-[11px] text-neutral-400"></span>
+      </div>
+      <div id="playerRelatedList" class="flex-1 overflow-y-auto p-3 space-y-2.5">
+        <!-- Populated dynamically -->
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== CHANNEL UPLOAD STUDIO MODAL ==================== -->
+  <div id="uploadModal" class="hidden fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden my-auto">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-black/30">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-netflix-red flex items-center justify-center text-white">
+            <i class="fa-solid fa-tower-broadcast"></i>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-white">Channel Upload Studio</h2>
+            <p class="text-xs text-neutral-400">Publish news videos of any length — zero minute or hour limitation</p>
+          </div>
+        </div>
+        <button id="closeUploadBtn" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-neutral-300 hover:text-white transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Upload Form -->
+      <form id="uploadForm" class="p-6 space-y-4 max-h-[78vh] overflow-y-auto">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-neutral-300 mb-1.5">Broadcast Title *</label>
+            <input id="upTitle" type="text" required placeholder="e.g., Special Report: Global Climate Accord Full Hearing" class="w-full bg-black/50 border border-white/15 focus:border-netflix-red rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-neutral-300 mb-1.5">Channel Name *</label>
+            <input id="upChannel" type="text" required placeholder="e.g., Metro Desk TV" class="w-full bg-black/50 border border-white/15 focus:border-netflix-red rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-neutral-500 focus:outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-neutral-300 mb-1.5">Category *</label>
+            <select id="upCategory" class="w-full bg-black/50 border border-white/15 focus:border-netflix-red rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none">
+              <option value="uploads" class="bg-[#181818]">Trending Channel Uploads</option>
+              <option value="live" class="bg-[#181818]">Live Now: Top Global Networks</option>
+              <option value="world" class="bg-[#181818]">Top World News & Breaking Updates</option>
+              <option value="docs" class="bg-[#181818]">Long-Form Documentaries & Reports</option>
+              <option value="markets" class="bg-[#181818]">Tech, Business & Markets</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-neutral-300 mb-1.5">Description / Synopsis</label>
+          <textarea id="upDesc" rows="2" placeholder="Briefly describe this news broadcast or investigation..." class="w-full bg-black/50 border border-white/15 focus:border-netflix-red rounded-lg px-3.5 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none resize-none"></textarea>
+        </div>
+
+        <!-- Video File Upload -->
+        <div class="p-4 rounded-xl bg-black/40 border border-dashed border-white/25 hover:border-netflix-red/80 transition">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-semibold text-white flex items-center gap-2">
+                <i class="fa-solid fa-film text-netflix-red"></i>
+                Upload Video File (MP4 / WebM / MOV)
+              </p>
+              <p id="upFileName" class="text-xs text-neutral-400 mt-0.5">No duration cap — local playback via Blob URL</p>
+            </div>
+            <label class="inline-flex items-center justify-center bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-4 py-2 rounded-lg cursor-pointer transition shrink-0">
+              Choose Video
+              <input id="upVideoFile" type="file" accept="video/*" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Optional Thumbnail & Stream URL -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-neutral-300 mb-1.5">Custom Thumbnail (Optional)</label>
+            <input id="upThumbFile" type="file" accept="image/*" class="w-full text-xs text-neutral-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-white/15 file:text-white hover:file:bg-white/25 cursor-pointer" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-neutral-300 mb-1.5">Broadcast Type / Duration Label</label>
+            <input id="upDuration" type="text" placeholder="e.g., 3h 40m • Uncut or LIVE" class="w-full bg-black/50 border border-white/15 focus:border-netflix-red rounded-lg px-3.5 py-2 text-sm text-white placeholder-neutral-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <input id="upIsLive" type="checkbox" class="w-4 h-4 accent-netflix-red rounded" />
+          <label for="upIsLive" class="text-xs text-neutral-300">Mark as <span class="text-netflix-red font-bold">LIVE NOW</span> broadcast</label>
+        </div>
+
+        <!-- Submit Row -->
+        <div class="flex items-center justify-end gap-3 pt-3 border-t border-white/10">
+          <button id="cancelUploadBtn" type="button" class="px-5 py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-sm font-semibold text-white transition">
+            Cancel
+          </button>
+          <button type="submit" class="px-6 py-2.5 rounded-lg bg-netflix-red hover:bg-netflix-redHover text-sm font-bold text-white shadow-lg flex items-center gap-2 transition">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            Publish Broadcast
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MORE INFO MODAL ==================== -->
+  <div id="infoModal" class="hidden fixed inset-0 z-[105] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel w-full max-w-xl rounded-2xl overflow-hidden shadow-2xl">
+      <div id="infoBanner" class="h-44 relative flex items-end p-6 bg-gradient-to-br from-[#3b0a0e] via-[#1c2333] to-[#111]">
+        <button id="closeInfoBtn" type="button" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/60 hover:bg-white/20 flex items-center justify-center text-white transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div>
+          <span id="infoBadge" class="inline-block bg-netflix-red text-white text-[10px] font-bold px-2.5 py-0.5 rounded uppercase mb-2">LIVE NOW</span>
+          <h3 id="infoTitle" class="text-2xl font-extrabold text-white leading-tight">Broadcast Title</h3>
+        </div>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="flex flex-wrap items-center gap-3 text-xs text-neutral-300 font-medium">
+          <span id="infoChannel" class="text-white font-semibold"></span>
+          <span>•</span>
+          <span id="infoDuration"></span>
+          <span>•</span>
+          <span class="text-netflix-red font-semibold">No Time Limit</span>
+        </div>
+        <p id="infoDesc" class="text-sm text-neutral-300 leading-relaxed"></p>
+        <div class="flex items-center gap-3 pt-2">
+          <button id="infoWatchBtn" type="button" class="flex-1 bg-white hover:bg-neutral-200 text-black font-bold text-sm py-2.5 rounded-lg flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-play"></i> Watch Broadcast
+          </button>
+          <button id="infoListBtn" type="button" class="px-5 py-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold text-sm flex items-center gap-2 transition">
+            <i class="fa-solid fa-plus"></i> My List
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[120] hidden bg-[#222] border border-white/15 text-white text-sm font-medium px-5 py-3 rounded-full shadow-2xl flex items-center gap-2.5">
+    <i class="fa-solid fa-circle-check text-netflix-red"></i>
+    <span id="toastText">Action completed</span>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // ---------- INITIAL MOCK NEWS CATALOG ----------
+    const CATEGORIES = [
+      { id: 'live', title: 'Live Now: Top Global Networks', icon: 'fa-tower-broadcast', accent: 'text-netflix-red' },
+      { id: 'world', title: 'Top World News & Breaking Updates', icon: 'fa-earth-americas', accent: 'text-sky-400' },
+      { id: 'docs', title: 'Long-Form Documentaries & Special Reports', icon: 'fa-film', accent: 'text-amber-400' },
+      { id: 'markets', title: 'Tech, Business & Markets', icon: 'fa-chart-line', accent: 'text-emerald-400' },
+      { id: 'uploads', title: 'Trending Channel Uploads', icon: 'fa-cloud-arrow-up', accent: 'text-purple-400' }
+    ];
+
+    const newsItems = [
+      {
+        id: 'hero-summit-2026',
+        title: 'GLOBAL SUMMIT 2026: Live Coverage & Special Report',
+        channel: 'Global News Network',
+        channelCode: 'GNN',
+        category: 'live',
+        isLive: true,
+        duration: 'LIVE • 24/7',
+        durationSec: 0,
+        viewers: '148.2K watching',
+        quality: '4K UHD',
+        gradient: 'from-[#450a0a] via-[#172554] to-[#0f172a]',
+        description: 'Uninterrupted gavel-to-gavel diplomatic briefings, economic policy accords, and real-time correspondent reports from Geneva, Tokyo, Washington, and Dhaka.',
+        ticker: 'BREAKING: Global Summit 2026 enters plenary session • New renewable energy grid treaty signed by 64 nations • Asian markets open sharply higher • Live correspondents reporting worldwide'
+      },
+      {
+        id: 'live-wp24',
+        title: 'World Pulse 24: Continuous International Feed',
+        channel: 'World Pulse 24',
+        channelCode: 'WP24',
+        category: 'live',
+        isLive: true,
+        duration: 'LIVE • 24/7',
+        durationSec: 0,
+        viewers: '92.4K watching',
+        quality: 'HD',
+        gradient: 'from-[#0c4a6e] via-[#1e293b] to-[#09090b]',
+        description: 'Non-stop global news desk with rolling headlines, live field cameras, weather tracking, and diplomatic analysis.',
+        ticker: 'WORLD PULSE 24: European Central Bank signals steady policy rate • High-speed rail corridor expansion announced • Satellite imagery confirms record solar output'
+      },
+      {
+        id: 'live-metro',
+        title: 'Metro Desk Live: South Asia & Pacific Hour',
+        channel: 'Metro Desk',
+        channelCode: 'MD',
+        category: 'live',
+        isLive: true,
+        duration: 'LIVE • 24/7',
+        durationSec: 0,
+        viewers: '61.8K watching',
+        quality: '4K',
+        gradient: 'from-[#7f1d1d] via-[#1f2937] to-[#0a0a0a]',
+        description: 'On-the-ground coverage across Dhaka, Singapore, Tokyo, and New Delhi covering infrastructure, trade, and civic updates.',
+        ticker: 'METRO DESK: Regional trade volumes hit 5-year high • Port modernization project enters Phase 3 • Monsoon preparedness drills underway'
+      },
+      {
+        id: 'live-capital',
+        title: 'Capital Markets Live: Opening Bell to Close',
+        channel: 'Capital Markets Live',
+        channelCode: 'CML',
+        category: 'live',
+        isLive: true,
+        duration: 'LIVE • 24/7',
+        durationSec: 0,
+        viewers: '54.1K watching',
+        quality: '4K UHD',
+        gradient: 'from-[#064e3b] via-[#111827] to-[#09090b]',
+        description: 'Real-time tickers, institutional commentary, semiconductor supply updates, and live commodities desks with zero interruptions.',
+        ticker: 'MARKETS LIVE: Global tech index +1.8% • Clean energy ETFs surge on policy news • Sovereign bond yields stabilize ahead of Q4 reports'
+      },
+      {
+        id: 'world-1',
+        title: 'Global Climate Corridor: Inside the 2026 Accord',
+        channel: 'Global News Network',
+        channelCode: 'GNN',
+        category: 'world',
+        isLive: false,
+        duration: '1h 12m',
+        durationSec: 4320,
+        viewers: '1.2M views',
+        quality: '4K',
+        gradient: 'from-[#14532d] via-[#0f172a] to-[#09090b]',
+        description: 'A full-length briefing explaining how coastal nations and industrial economies plan to finance resilience infrastructure.',
+        ticker: 'WORLD REPORT: Full text of the 2026 Climate Corridor Accord released • Funding milestones set for 2028 and 2032'
+      },
+      {
+        id: 'world-2',
+        title: 'Midnight Dispatch: Breaking Reports from 6 Capitals',
+        channel: 'World Pulse 24',
+        channelCode: 'WP24',
+        category: 'world',
+        isLive: false,
+        duration: '48m 30s',
+        durationSec: 2910,
+        viewers: '684K views',
+        quality: 'HD',
+        gradient: 'from-[#312e81] via-[#1e1b4b] to-[#09090b]',
+        description: 'Overnight correspondents file urgent updates on aviation routes, maritime logistics, and diplomatic summits.',
+        ticker: 'MIDNIGHT DISPATCH: Maritime shipping lanes report smooth transit • Aviation regulators adopt updated navigation standards'
+      },
+      {
+        id: 'world-3',
+        title: 'Urban Transit Revolution: Mega-Cities Rewired',
+        channel: 'Metro Desk',
+        channelCode: 'MD',
+        category: 'world',
+        isLive: false,
+        duration: '55m 10s',
+        durationSec: 3310,
+        viewers: '412K views',
+        quality: '4K',
+        gradient: 'from-[#7c2d12] via-[#1c1917] to-[#09090b]',
+        description: 'How electric metro networks and automated bus corridors are reshaping daily commutes across rapidly growing cities.',
+        ticker: 'TRANSIT UPDATE: Automated metro line launches ahead of schedule • Electric fleet adoption doubles year-over-year'
+      },
+      {
+        id: 'world-4',
+        title: 'Evening Briefing: Policy, Science & Society',
+        channel: 'Global News Network',
+        channelCode: 'GNN',
+        category: 'world',
+        isLive: false,
+        duration: '1h 05m',
+        durationSec: 3900,
+        viewers: '530K views',
+        quality: 'HD',
+        gradient: 'from-[#1e3a8a] via-[#111827] to-[#09090b]',
+        description: 'Comprehensive evening wrap-up featuring expert panels, fact-checks, and long-form interviews.',
+        ticker: 'EVENING BRIEFING: Deep-space observatory captures new exoplanet spectrum • Education funding bill passes final reading'
+      },
+      {
+        id: 'doc-1',
+        title: 'The Silk Fiber: Undersea Cables That Run the World',
+        channel: 'Deep Dive Docs',
+        channelCode: 'DDD',
+        category: 'docs',
+        isLive: false,
+        duration: '2h 15m • Uncut',
+        durationSec: 8100,
+        viewers: '2.4M views',
+        quality: '4K UHD',
+        gradient: 'from-[#164e63] via-[#0f172a] to-[#020617]',
+        description: 'A sweeping multi-hour documentary following the ships and engineers who lay and repair the fiber-optic backbone of the internet.',
+        ticker: 'INVESTIGATION: 99% of intercontinental data travels beneath the ocean floor • Full 2h 15m uncut edition streaming now'
+      },
+      {
+        id: 'doc-2',
+        title: 'Supply Chain Diaries: 4 Hours Inside Global Ports',
+        channel: 'Deep Dive Docs',
+        channelCode: 'DDD',
+        category: 'docs',
+        isLive: false,
+        duration: '4h 30m • Full',
+        durationSec: 16200,
+        viewers: '1.8M views',
+        quality: '4K UHD',
+        gradient: 'from-[#422006] via-[#1c1917] to-[#09090b]',
+        description: 'Unedited, real-time documentary access to container terminals in Rotterdam, Singapore, and Chattogram.',
+        ticker: 'SPECIAL REPORT: Real-time 4h 30m uncut broadcast • No minute or hour limitation on NEWSPAP'
+      },
+      {
+        id: 'doc-3',
+        title: 'Water & Tomorrow: The River Basin Investigation',
+        channel: 'World Pulse 24',
+        channelCode: 'WP24',
+        category: 'docs',
+        isLive: false,
+        duration: '3h 10m • Uncut',
+        durationSec: 11400,
+        viewers: '940K views',
+        quality: '4K',
+        gradient: 'from-[#134e4a] via-[#0f172a] to-[#09090b]',
+        description: 'Scientists and journalists spend 18 months mapping river deltas and highlighting community-led climate adaptation.',
+        ticker: 'DOCUMENTARY: River basin conservation initiative expands to 14 new districts • Uncut investigative feature'
+      },
+      {
+        id: 'market-1',
+        title: 'AI Hardware Wars: Inside Next-Gen Chip Fabs',
+        channel: 'Capital Markets Live',
+        channelCode: 'CML',
+        category: 'markets',
+        isLive: false,
+        duration: '1h 28m',
+        durationSec: 5280,
+        viewers: '890K views',
+        quality: '4K UHD',
+        gradient: 'from-[#065f46] via-[#0f172a] to-[#09090b]',
+        description: 'A deep market report on lithography breakthroughs, data center power grids, and global semiconductor investment.',
+        ticker: 'TECH & MARKETS: Next-generation 1.4nm foundry lines enter pilot phase • Energy-efficient compute demand climbs'
+      },
+      {
+        id: 'market-2',
+        title: 'Closing Bell Extended: Full Analyst Roundtable',
+        channel: 'Capital Markets Live',
+        channelCode: 'CML',
+        category: 'markets',
+        isLive: false,
+        duration: '2h 02m',
+        durationSec: 7320,
+        viewers: '370K views',
+        quality: 'HD',
+        gradient: 'from-[#1e293b] via-[#064e3b] to-[#09090b]',
+        description: 'Portfolio managers and macro strategists debate interest rates, emerging markets, and energy transitions without rushing.',
+        ticker: 'CLOSING BELL: Long-form analyst roundtable covering equities, FX, and commodities'
+      },
+      {
+        id: 'market-3',
+        title: 'Fintech Frontier: Instant Cross-Border Payments',
+        channel: 'Metro Desk',
+        channelCode: 'MD',
+        category: 'markets',
+        isLive: false,
+        duration: '52m 15s',
+        durationSec: 3135,
+        viewers: '295K views',
+        quality: '4K',
+        gradient: 'from-[#3b0764] via-[#1e1b4b] to-[#09090b]',
+        description: 'How real-time settlement networks are lowering remittance costs for millions of families and small businesses.',
+        ticker: 'FINTECH: Cross-border instant settlement pilots expand across 18 central banks'
+      },
+      {
+        id: 'up-1',
+        title: 'Community Press: City Hall Budget Hearing (Full)',
+        channel: 'Civic Watch Channel',
+        channelCode: 'CWC',
+        category: 'uploads',
+        isLive: false,
+        duration: '3h 45m • Uncut',
+        durationSec: 13500,
+        viewers: '124K views',
+        quality: 'HD',
+        gradient: 'from-[#581c87] via-[#1f2937] to-[#09090b]',
+        description: 'Complete unedited municipal budget debate uploaded directly by Civic Watch Channel with no time cap.',
+        ticker: 'CHANNEL UPLOAD: Uncut civic broadcast uploaded to NEWSPAP • Watch full 3h 45m session'
+      },
+      {
+        id: 'up-2',
+        title: 'Field Dispatch: Coastal Weather Station Tour',
+        channel: 'Skyline Weather',
+        channelCode: 'SW',
+        category: 'uploads',
+        isLive: false,
+        duration: '1h 18m',
+        durationSec: 4680,
+        viewers: '88K views',
+        quality: '4K',
+        gradient: 'from-[#0369a1] via-[#1e293b] to-[#09090b]',
+        description: 'Meteorologists demonstrate Doppler radar calibration and early-warning cyclone telemetry systems.',
+        ticker: 'FIELD DISPATCH: Coastal weather radar upgrades completed ahead of season'
+      }
+    ];
+
+    // ---------- APP STATE ----------
+    let myList = JSON.parse(localStorage.getItem('newspap_mylist') || '[]');
+    let activeNav = 'all';
+    let currentSearch = '';
+    let activeVideo = null;
+    let infoVideo = null;
+
+    // Player simulation state
+    let isPlaying = false;
+    let simTime = 0;
+    let simSpeed = 1;
+    let simRafId = null;
+    let lastFrameTime = 0;
+    let tickerOffset = 0;
+
+    // ---------- DOM REFERENCES ----------
+    const navbar = document.getElementById('navbar');
+    const rowsContainer = document.getElementById('rowsContainer');
+    const heroSection = document.getElementById('heroSection');
+    const filteredSection = document.getElementById('filteredSection');
+    const filteredTitle = document.getElementById('filteredTitle');
+    const filteredSubtitle = document.getElementById('filteredSubtitle');
+    const filteredGrid = document.getElementById('filteredGrid');
+    const emptyFilterState = document.getElementById('emptyFilterState');
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const myListCountBadge = document.getElementById('myListCountBadge');
+
+    // Player DOM
+    const playerModal = document.getElementById('playerModal');
+    const html5Video = document.getElementById('html5Video');
+    const broadcastCanvas = document.getElementById('broadcastCanvas');
+    const ctx = broadcastCanvas.getContext('2d');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const centerPlayBtn = document.getElementById('centerPlayBtn');
+    const seekSlider = document.getElementById('seekSlider');
+    const currentTimeLabel = document.getElementById('currentTimeLabel');
+    const durationLabel = document.getElementById('durationLabel');
+    const speedSelect = document.getElementById('speedSelect');
+    const volumeSlider = document.getElementById('volumeSlider');
+    const muteBtn = document.getElementById('muteBtn');
+    const playerListToggleBtn = document.getElementById('playerListToggleBtn');
+
+    // Upload DOM
+    const uploadModal = document.getElementById('uploadModal');
+    const uploadForm = document.getElementById('uploadForm');
+    const upVideoFile = document.getElementById('upVideoFile');
+    const upFileName = document.getElementById('upFileName');
+
+    // Info DOM
+    const infoModal = document.getElementById('infoModal');
+
+    // ---------- HELPERS ----------
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function updateMyListBadge() {
+      if (myList.length > 0) {
+        myListCountBadge.textContent = myList.length;
+        myListCountBadge.classList.remove('hidden');
+      } else {
+        myListCountBadge.classList.add('hidden');
+      }
+      const heroInList = myList.includes(newsItems[0].id);
+      const heroListBtn = document.getElementById('heroListBtn');
+      heroListBtn.innerHTML = heroInList ? '<i class="fa-solid fa-check text-netflix-red text-lg"></i>' : '<i class="fa-solid fa-plus text-lg"></i>';
+    }
+
+    function toggleMyList(id, e) {
+      if (e) e.stopPropagation();
+      const idx = myList.indexOf(id);
+      if (idx === -1) {
+        myList.push(id);
+        showToast('Added to My List');
+      } else {
+        myList.splice(idx, 1);
+        showToast('Removed from My List');
+      }
+      localStorage.setItem('newspap_mylist', JSON.stringify(myList));
+      updateMyListBadge();
+      if (activeVideo && activeVideo.id === id) {
+        updatePlayerListBtn();
+      }
+      renderCurrentView();
+    }
+
+    function updatePlayerListBtn() {
+      if (!activeVideo) return;
+      const saved = myList.includes(activeVideo.id);
+      playerListToggleBtn.innerHTML = saved
+        ? '<i class="fa-solid fa-check text-netflix-red"></i> <span class="hidden sm:inline">In My List</span>'
+        : '<i class="fa-solid fa-plus"></i> <span class="hidden sm:inline">My List</span>';
+    }
+
+    // ---------- CARD RENDERING ----------
+    function createCardHTML(item) {
+      const saved = myList.includes(item.id);
+      const thumbBg = item.thumbUrl
+        ? `style="background-image:url('${item.thumbUrl}'); background-size:cover; background-position:center;"`
+        : '';
+
+      return `
+        <article
+          onclick="openPlayer('${item.id}')"
+          class="news-card group relative shrink-0 w-[265px] sm:w-[295px] md:w-[320px] rounded-xl overflow-hidden bg-netflix-card cursor-pointer border border-white/10"
+        >
+          <!-- Thumbnail Area -->
+          <div class="relative aspect-video w-full bg-gradient-to-br ${item.gradient} overflow-hidden" ${thumbBg}>
+            ${!item.thumbUrl ? `
+              <div class="absolute inset-0 opacity-20" style="background-image: linear-gradient(to right, rgba(255,255,255,0.15) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.15) 1px, transparent 1px); background-size: 28px 28px;"></div>
+              <div class="absolute inset-0 flex items-center justify-center opacity-25 font-logo text-6xl tracking-widest text-white select-none">
+                ${item.channelCode || 'NEWS'}
+              </div>
+            ` : '<div class="absolute inset-0 bg-black/25"></div>'}
+
+            <!-- Top-left badge -->
+            <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
+              ${item.isLive
+                ? `<span class="inline-flex items-center gap-1 bg-netflix-red text-white text-[10px] font-extrabold px-2 py-0.5 rounded uppercase shadow">
+                     <span class="w-1.5 h-1.5 rounded-full bg-white live-dot"></span> LIVE
+                   </span>`
+                : `<span class="bg-black/75 backdrop-blur text-neutral-100 text-[10px] font-bold px-2 py-0.5 rounded border border-white/15">
+                     ${item.duration}
+                   </span>`
+              }
+            </div>
+
+            <!-- Top-right quality badge -->
+            <span class="absolute top-2.5 right-2.5 bg-black/60 text-neutral-200 text-[10px] font-bold px-1.5 py-0.5 rounded border border-white/15">
+              ${item.quality || 'HD'}
+            </span>
+
+            <!-- Hover Play Overlay -->
+            <div class="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+              <div class="w-12 h-12 rounded-full bg-netflix-red/95 text-white flex items-center justify-center shadow-xl transform scale-90 group-hover:scale-100 transition-transform">
+                <i class="fa-solid fa-play ml-0.5"></i>
+              </div>
+            </div>
+
+            <!-- Bottom gradient -->
+            <div class="absolute bottom-0 left-0 right-0 h-14 bg-gradient-to-t from-netflix-card via-netflix-card/60 to-transparent"></div>
+          </div>
+
+          <!-- Metadata Footer -->
+          <div class="p-3.5 space-y-2">
+            <h3 class="text-sm font-bold text-white leading-snug line-clamp-2 group-hover:text-netflix-red transition-colors">
+              ${item.title}
+            </h3>
+            <div class="flex items-center justify-between gap-2 text-xs text-neutral-400">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-5 h-5 rounded bg-white/10 text-[9px] font-extrabold text-white flex items-center justify-center shrink-0">
+                  ${(item.channelCode || 'CH').slice(0, 3)}
+                </span>
+                <span class="truncate">${item.channel}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onclick="toggleMyList('${item.id}', event)"
+                  title="${saved ? 'Remove from My List' : 'Add to My List'}"
+                  class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center transition"
+                >
+                  <i class="fa-solid ${saved ? 'fa-check text-netflix-red' : 'fa-plus'} text-[11px]"></i>
+                </button>
+                <button
+                  type="button"
+                  onclick="openInfoModal('${item.id}', event)"
+                  title="More info"
+                  class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center transition"
+                >
+                  <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                </button>
+              </div>
+            </div>
+            <div class="text-[11px] text-neutral-500 flex items-center gap-2">
+              <span>${item.viewers}</span>
+              ${item.videoUrl ? '<span class="text-emerald-400 font-semibold">• Local Video Ready</span>' : ''}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // ---------- RENDER ROWS ----------
+    function renderRows() {
+      rowsContainer.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const items = newsItems.filter(n => n.category === cat.id);
+        if (items.length === 0) return;
+
+        const rowId = `row-${cat.id}`;
+        const section = document.createElement('section');
+        section.className = 'relative px-4 sm:px-8 lg:px-12 group/row';
+        section.innerHTML = `
+          <div class="flex items-center justify-between mb-3.5">
+            <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2.5">
+              <i class="fa-solid ${cat.icon} ${cat.accent} text-base"></i>
+              <span>${cat.title}</span>
+              <span class="text-xs font-medium text-neutral-500 ml-1">(${items.length})</span>
+            </h2>
+            <div class="hidden sm:flex items-center gap-1.5">
+              <button type="button" onclick="scrollRow('${rowId}', -1)" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center transition" aria-label="Scroll left">
+                <i class="fa-solid fa-chevron-left text-xs"></i>
+              </button>
+              <button type="button" onclick="scrollRow('${rowId}', 1)" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center transition" aria-label="Scroll right">
+                <i class="fa-solid fa-chevron-right text-xs"></i>
+              </button>
+            </div>
+          </div>
+          <div id="${rowId}" class="flex gap-4 overflow-x-auto no-scrollbar pb-4 pt-1 scroll-smooth">
+            ${items.map(createCardHTML).join('')}
+          </div>
+        `;
+        rowsContainer.appendChild(section);
+      });
+    }
+
+    window.scrollRow = function(rowId, direction) {
+      const el = document.getElementById(rowId);
+      if (el) {
+        el.scrollBy({ left: direction * Math.max(320, el.clientWidth * 0.78), behavior: 'smooth' });
+      }
+    };
+
+    function renderCurrentView() {
+      const q = currentSearch.trim().toLowerCase();
+      if (q || activeNav !== 'all') {
+        heroSection.classList.add('hidden');
+        rowsContainer.classList.add('hidden');
+        filteredSection.classList.remove('hidden');
+
+        let list = newsItems;
+        let heading = 'Search Results';
+
+        if (activeNav === 'mylist') {
+          list = newsItems.filter(n => myList.includes(n.id));
+          heading = 'My List';
+        } else if (activeNav !== 'all') {
+          list = newsItems.filter(n => n.category === activeNav);
+          const catObj = CATEGORIES.find(c => c.id === activeNav);
+          heading = catObj ? catObj.title : 'Broadcasts';
+        }
+
+        if (q) {
+          list = list.filter(n =>
+            n.title.toLowerCase().includes(q) ||
+            n.channel.toLowerCase().includes(q) ||
+            n.description.toLowerCase().includes(q)
+          );
+          heading = `Results for "${currentSearch}"`;
+        }
+
+        filteredTitle.textContent = heading;
+        filteredSubtitle.textContent = `${list.length} broadcast${list.length === 1 ? '' : 's'} available`;
+
+        if (list.length === 0) {
+          filteredGrid.innerHTML = '';
+          emptyFilterState.classList.remove('hidden');
+        } else {
+          emptyFilterState.classList.add('hidden');
+          filteredGrid.innerHTML = list.map(item => createCardHTML(item).replace('w-[265px] sm:w-[295px] md:w-[320px]', 'w-full')).join('');
+        }
+      } else {
+        heroSection.classList.remove('hidden');
+        rowsContainer.classList.remove('hidden');
+        filteredSection.classList.add('hidden');
+        renderRows();
+      }
+    }
+
+    // ---------- NAVIGATION & SEARCH ----------
+    window.filterByNav = function(navKey, e) {
+      if (e) e.preventDefault();
+      activeNav = navKey;
+
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        const active = btn.dataset.nav === navKey;
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('font-semibold', active);
+      });
+      document.querySelectorAll('.mobile-nav-link').forEach(btn => {
+        const active = btn.dataset.nav === navKey;
+        btn.className = active
+          ? 'mobile-nav-link px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-black'
+          : 'mobile-nav-link px-3 py-1.5 rounded-full text-xs font-medium bg-white/10 text-neutral-200';
+      });
+
+      document.getElementById('mobileNav').classList.add('hidden');
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    document.querySelectorAll('.nav-link, .mobile-nav-link').forEach(btn => {
+      btn.addEventListener('click', () => filterByNav(btn.dataset.nav));
+    });
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('mobileNav').classList.toggle('hidden');
+    });
+
+    document.getElementById('resetFilterBtn').addEventListener('click', () => {
+      currentSearch = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      filterByNav('all');
+    });
+
+    searchInput.addEventListener('input', (e) => {
+      currentSearch = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', !currentSearch);
+      renderCurrentView();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      currentSearch = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderCurrentView();
+    });
+
+    document.getElementById('searchToggleBtn').addEventListener('click', () => {
+      const container = document.getElementById('searchContainer');
+      if (window.innerWidth < 640) {
+        container.classList.toggle('w-9');
+        container.classList.toggle('w-44');
+      }
+      searchInput.focus();
+    });
+
+    // Navbar scroll styling
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    // ---------- SIMULATED LIVE NEWSROOM CANVAS ----------
+    function resizeBroadcastCanvas() {
+      const stage = document.getElementById('videoStage');
+      if (!stage) return;
+      broadcastCanvas.width = stage.clientWidth || 1280;
+      broadcastCanvas.height = stage.clientHeight || 720;
+    }
+
+    function drawSimulatedBroadcast(ts) {
+      if (!activeVideo || activeVideo.videoUrl) return;
+      const w = broadcastCanvas.width;
+      const h = broadcastCanvas.height;
+
+      const dt = lastFrameTime ? (ts - lastFrameTime) / 1000 : 0.016;
+      lastFrameTime = ts;
+      if (isPlaying) {
+        simTime += dt * simSpeed;
+        tickerOffset += dt * 40;
+      }
+
+      // Update slider / labels
+      if (activeVideo.isLive) {
+        currentTimeLabel.textContent = formatTime(simTime);
+        durationLabel.textContent = 'LIVE';
+        seekSlider.value = 100;
+      } else {
+        const total = activeVideo.durationSec || 3600;
+        if (simTime >= total) simTime = 0;
+        currentTimeLabel.textContent = formatTime(simTime);
+        durationLabel.textContent = formatTime(total);
+        seekSlider.value = (simTime / total) * 100;
+      }
+
+      // Background dark broadcast studio gradient
+      const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+      bgGrad.addColorStop(0, '#1b0a0d');
+      bgGrad.addColorStop(0.5, '#0f172a');
+      bgGrad.addColorStop(1, '#09090b');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle animated broadcast radar / globe rings
+      const cx = w * 0.5;
+      const cy = h * 0.44;
+      const baseR = Math.min(w, h) * 0.24;
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(229, 9, 20, 0.25)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 3; i++) {
+        const r = baseR + ((tickerOffset * 0.6 + i * 55) % 165);
+        const alpha = Math.max(0, 1 - (r - baseR) / 165) * 0.35;
+        ctx.strokeStyle = `rgba(229, 9, 20, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Subtle grid lines
+      ctx.strokeStyle = 'rgba(255,255,255,0.045)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 64) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = 0; y < h; y += 64) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      // Center channel emblem & headline overlay
+      ctx.fillStyle = 'rgba(229, 9, 20, 0.92)';
+      const badgeW = 92;
+      ctx.fillRect(cx - badgeW / 2, cy - 82, badgeW, 30);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 14px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(activeVideo.channelCode || 'LIVE', cx, cy - 62);
+
+      // Animated audio waveform bars
+      const barCount = 26;
+      const barGap = 8;
+      const totalBarW = barCount * barGap;
+      for (let i = 0; i < barCount; i++) {
+        const amp = isPlaying
+          ? 12 + Math.abs(Math.sin(tickerOffset * 0.08 + i * 0.55)) * 34
+          : 6;
+        const bx = cx - totalBarW / 2 + i * barGap;
+        ctx.fillStyle = i % 3 === 0 ? '#E50914' : 'rgba(255,255,255,0.65)';
+        ctx.fillRect(bx, cy + 48 - amp / 2, 4, amp);
+      }
+
+      // Headline text on canvas
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `700 ${Math.max(18, Math.min(34, w * 0.026))}px Inter, sans-serif`;
+      const shortTitle = activeVideo.title.length > 52 ? activeVideo.title.slice(0, 52) + '…' : activeVideo.title;
+      ctx.fillText(shortTitle, cx, cy - 10);
+
+      ctx.fillStyle = 'rgba(203, 213, 225, 0.85)';
+      ctx.font = `500 ${Math.max(12, Math.min(16, w * 0.013))}px Inter, sans-serif`;
+      ctx.fillText(`${activeVideo.channel}  •  ${activeVideo.quality}  •  NO TIME LIMIT BROADCAST`, cx, cy + 18);
+
+      // Live UTC Clock top-right of canvas area
+      ctx.textAlign = 'right';
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.font = '600 13px monospace';
+      ctx.fillText(new Date().toUTCString().slice(17, 25) + ' UTC', w - 28, 92);
+
+      ctx.restore();
+      simRafId = requestAnimationFrame(drawSimulatedBroadcast);
+    }
+
+    // ---------- PLAYER CONTROLS ----------
+    window.openPlayer = function(id) {
+      const item = newsItems.find(n => n.id === id);
+      if (!item) return;
+      activeVideo = item;
+      simTime = 0;
+      lastFrameTime = 0;
+
+      // Populate header & ticker
+      document.getElementById('playerTitle').textContent = item.title;
+      document.getElementById('playerChannelName').textContent = item.channel;
+      document.getElementById('playerQualityBadge').textContent = item.quality || 'HD';
+      document.getElementById('playerViewersBadge').textContent = item.viewers || '';
+      document.getElementById('playerLiveBadge').classList.toggle('hidden', !item.isLive);
+
+      const tickerText = (item.ticker || `${item.channel}: ${item.title}`) + '   •   ';
+      document.getElementById('playerTickerTrack').innerHTML =
+        `<span class="px-4">${tickerText}</span><span class="px-4">${tickerText}</span><span class="px-4">${tickerText}</span>`;
+
+      updatePlayerListBtn();
+
+      // Build Next Up sidebar
+      const related = newsItems.filter(n => n.id !== item.id).slice(0, 10);
+      document.getElementById('playerRelatedList').innerHTML = related.map(r => `
+        <button onclick="openPlayer('${r.id}')" class="w-full flex gap-3 p-2 rounded-lg hover:bg-white/10 text-left transition group">
+          <div class="w-28 aspect-video rounded-md bg-gradient-to-br ${r.gradient} shrink-0 relative overflow-hidden flex items-center justify-center">
+            <span class="font-logo text-xl text-white/30">${r.channelCode || 'TV'}</span>
+            ${r.isLive ? '<span class="absolute top-1 left-1 bg-netflix-red text-[8px] font-bold px-1 rounded">LIVE</span>' : `<span class="absolute bottom-1 right-1 bg-black/75 text-[9px] px-1 rounded">${r.duration.split(' ')[0]}</span>`}
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-semibold text-white line-clamp-2 group-hover:text-netflix-red transition">${r.title}</p>
+            <p class="text-[11px] text-neutral-400 mt-1 truncate">${r.channel}</p>
+            <p class="text-[10px] text-neutral-500 mt-0.5">${r.viewers}</p>
+          </div>
+        </button>
+      `).join('');
+
+      playerModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+
+      // Real HTML5 Video vs Simulated Canvas
+      cancelAnimationFrame(simRafId);
+      if (item.videoUrl) {
+        broadcastCanvas.classList.add('hidden');
+        html5Video.classList.remove('hidden');
+        html5Video.src = item.videoUrl;
+        html5Video.playbackRate = parseFloat(speedSelect.value);
+        html5Video.volume = parseFloat(volumeSlider.value);
+        html5Video.play().catch(() => {});
+        isPlaying = true;
+      } else {
+        html5Video.pause();
+        html5Video.removeAttribute('src');
+        html5Video.classList.add('hidden');
+        broadcastCanvas.classList.remove('hidden');
+        resizeBroadcastCanvas();
+        isPlaying = true;
+        simRafId = requestAnimationFrame(drawSimulatedBroadcast);
+      }
+      updatePlayIcon();
+    };
+
+    function closePlayer() {
+      playerModal.classList.add('hidden');
+      document.body.style.overflow = '';
+      cancelAnimationFrame(simRafId);
+      html5Video.pause();
+      isPlaying = false;
+    }
+
+    function updatePlayIcon() {
+      playPauseBtn.innerHTML = isPlaying ? '<i class="fa-solid fa-pause"></i>' : '<i class="fa-solid fa-play"></i>';
+      centerPlayBtn.classList.toggle('hidden', isPlaying);
+    }
+
+    function togglePlayPause() {
+      if (!activeVideo) return;
+      if (activeVideo.videoUrl) {
+        if (html5Video.paused) { html5Video.play(); isPlaying = true; }
+        else { html5Video.pause(); isPlaying = false; }
+      } else {
+        isPlaying = !isPlaying;
+      }
+      updatePlayIcon();
+    }
+
+    document.getElementById('closePlayerBtn').addEventListener('click', closePlayer);
+    playPauseBtn.addEventListener('click', togglePlayPause);
+    centerPlayBtn.addEventListener('click', togglePlayPause);
+    broadcastCanvas.addEventListener('click', togglePlayPause);
+    playerListToggleBtn.addEventListener('click', () => {
+      if (activeVideo) toggleMyList(activeVideo.id);
+    });
+
+    // Seek & Time sync for real HTML5 video
+    html5Video.addEventListener('timeupdate', () => {
+      if (!activeVideo || !activeVideo.videoUrl) return;
+      currentTimeLabel.textContent = formatTime(html5Video.currentTime);
+      durationLabel.textContent = html5Video.duration ? formatTime(html5Video.duration) : 'LIVE';
+      if (html5Video.duration) {
+        seekSlider.value = (html5Video.currentTime / html5Video.duration) * 100;
+      }
+    });
+
+    seekSlider.addEventListener('input', (e) => {
+      if (!activeVideo) return;
+      const pct = parseFloat(e.target.value) / 100;
+      if (activeVideo.videoUrl && html5Video.duration) {
+        html5Video.currentTime = pct * html5Video.duration;
+      } else if (!activeVideo.isLive) {
+        simTime = pct * (activeVideo.durationSec || 3600);
+      }
+    });
+
+    document.getElementById('rewindBtn').addEventListener('click', () => {
+      if (activeVideo?.videoUrl) html5Video.currentTime = Math.max(0, html5Video.currentTime - 10);
+      else simTime = Math.max(0, simTime - 10);
+    });
+    document.getElementById('forwardBtn').addEventListener('click', () => {
+      if (activeVideo?.videoUrl) html5Video.currentTime = Math.min(html5Video.duration || 999999, html5Video.currentTime + 10);
+      else simTime += 10;
+    });
+
+    speedSelect.addEventListener('change', (e) => {
+      simSpeed = parseFloat(e.target.value);
+      html5Video.playbackRate = simSpeed;
+    });
+
+    volumeSlider.addEventListener('input', (e) => {
+      const v = parseFloat(e.target.value);
+      html5Video.volume = v;
+      muteBtn.innerHTML = v === 0 ? '<i class="fa-solid fa-volume-xmark"></i>' : '<i class="fa-solid fa-volume-high"></i>';
+    });
+
+    muteBtn.addEventListener('click', () => {
+      html5Video.muted = !html5Video.muted;
+      muteBtn.innerHTML = html5Video.muted ? '<i class="fa-solid fa-volume-xmark"></i>' : '<i class="fa-solid fa-volume-high"></i>';
+    });
+
+    document.getElementById('fullscreenBtn').addEventListener('click', () => {
+      if (!document.fullscreenElement) playerModal.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+
+    document.getElementById('pipBtn').addEventListener('click', async () => {
+      if (activeVideo?.videoUrl && document.pictureInPictureEnabled) {
+        try {
+          if (document.pictureInPictureElement) await document.exitPictureInPicture();
+          else await html5Video.requestPictureInPicture();
+        } catch (err) {
+          showToast('Picture-in-Picture unavailable for this feed');
+        }
+      } else {
+        showToast('PiP is supported for uploaded MP4/WebM videos');
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (!playerModal.classList.contains('hidden')) resizeBroadcastCanvas();
+    });
+
+    // ---------- HERO & INFO MODAL ----------
+    document.getElementById('heroPlayBtn').addEventListener('click', () => openPlayer(newsItems[0].id));
+    document.getElementById('heroInfoBtn').addEventListener('click', () => openInfoModal(newsItems[0].id));
+    document.getElementById('heroListBtn').addEventListener('click', () => toggleMyList(newsItems[0].id));
+
+    window.openInfoModal = function(id, e) {
+      if (e) e.stopPropagation();
+      const item = newsItems.find(n => n.id === id);
+      if (!item) return;
+      infoVideo = item;
+      document.getElementById('infoTitle').textContent = item.title;
+      document.getElementById('infoChannel').textContent = item.channel;
+      document.getElementById('infoDuration').textContent = item.duration;
+      document.getElementById('infoDesc').textContent = item.description;
+      document.getElementById('infoBadge').textContent = item.isLive ? 'LIVE NOW' : item.quality || 'HD';
+      infoModal.classList.remove('hidden');
+    };
+
+    document.getElementById('closeInfoBtn').addEventListener('click', () => infoModal.classList.add('hidden'));
+    document.getElementById('infoWatchBtn').addEventListener('click', () => {
+      infoModal.classList.add('hidden');
+      if (infoVideo) openPlayer(infoVideo.id);
+    });
+    document.getElementById('infoListBtn').addEventListener('click', () => {
+      if (infoVideo) toggleMyList(infoVideo.id);
+    });
+
+    // ---------- CHANNEL UPLOAD STUDIO ----------
+    document.getElementById('openUploadBtn').addEventListener('click', () => uploadModal.classList.remove('hidden'));
+    document.getElementById('closeUploadBtn').addEventListener('click', () => uploadModal.classList.add('hidden'));
+    document.getElementById('cancelUploadBtn').addEventListener('click', () => uploadModal.classList.add('hidden'));
+
+    upVideoFile.addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      upFileName.textContent = f ? `Selected: ${f.name} (${(f.size / (1024 * 1024)).toFixed(1)} MB) — Ready` : 'No duration cap — local playback via Blob URL';
+    });
+
+    uploadForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('upTitle').value.trim();
+      const channel = document.getElementById('upChannel').value.trim();
+      const category = document.getElementById('upCategory').value;
+      const desc = document.getElementById('upDesc').value.trim() || 'Channel broadcast uploaded with no duration limitation on NEWSPAP.';
+      const isLive = document.getElementById('upIsLive').checked;
+      const durationText = document.getElementById('upDuration').value.trim() || (isLive ? 'LIVE • 24/7' : 'Uncut • Full');
+
+      const vFile = upVideoFile.files[0];
+      const videoUrl = vFile ? URL.createObjectURL(vFile) : null;
+
+      const tFile = document.getElementById('upThumbFile').files[0];
+      const thumbUrl = tFile ? URL.createObjectURL(tFile) : null;
+
+      const newItem = {
+        id: 'upload-' + Date.now(),
+        title,
+        channel,
+        channelCode: channel.split(' ').map(w => w[0]).join('').slice(0, 3).toUpperCase() || 'NEW',
+        category,
+        isLive,
+        duration: durationText,
+        durationSec: 7200,
+        viewers: 'Just published',
+        quality: 'HD',
+        gradient: 'from-[#7f1d1d] via-[#1e293b] to-[#09090b]',
+        description: desc,
+        ticker: `${channel.toUpperCase()}: ${title} • Streaming now on NEWSPAP with zero duration limitation`,
+        videoUrl,
+        thumbUrl
+      };
+
+      newsItems.unshift(newItem);
+      uploadForm.reset();
+      upFileName.textContent = 'No duration cap — local playback via Blob URL';
+      uploadModal.classList.add('hidden');
+      renderCurrentView();
+      showToast(`"${title}" is now live!`);
+      openPlayer(newItem.id);
+    });
+
+    // ---------- INITIALIZE ----------
+    updateMyListBadge();
+    renderRows();
+  </script>
+</body>
+</html>
